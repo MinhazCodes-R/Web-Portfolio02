@@ -2,10 +2,10 @@
 
 import { ReactNode, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import type { OSSData, PullRequest, PullRequestStatus } from "@/app/api/oss/route";
+import type { OSSData, PullRequest, PullRequestStatus, Review } from "@/app/api/oss/route";
 
 const accent = "from-green-400 via-emerald-500 to-teal-500";
-const cardClass = "rounded-3xl border border-white/10 bg-slate-900/80 backdrop-blur-xl";
+const cardClass = "border border-white/10 bg-slate-900/80 backdrop-blur-xl";
 
 const statusStyles: Record<PullRequestStatus, { label: string; text: string; dot: string }> = {
   merged: { label: "Merged", text: "text-green-400", dot: "bg-green-400" },
@@ -37,7 +37,7 @@ const formatDate = (date: string) => {
 const withCode = (text: string): ReactNode[] =>
   text.split("`").map((part, i) =>
     i % 2 === 1 ? (
-      <code key={i} className="rounded bg-white/10 px-1.5 py-0.5 text-[0.9em] text-emerald-300">
+      <code key={i} className="bg-white/10 px-1.5 py-0.5 text-[0.9em] text-emerald-300">
         {part}
       </code>
     ) : (
@@ -59,41 +59,124 @@ function FadeIn({ children, delay = 0 }: { children: ReactNode; delay?: number }
   );
 }
 
-function PullRequestCard({ pr }: { pr: PullRequest }) {
-  const status = statusStyles[pr.status];
-  const repo = new URL(pr.url).pathname.split("/").slice(1, 3).join("/");
+type RepoGroup = { repo: string; pullRequests: PullRequest[]; reviews: Review[] };
+
+const countByStatus = (group: RepoGroup, status: PullRequestStatus) =>
+  group.pullRequests.filter((pr) => pr.status === status).length;
+
+// Repos with merged PRs first, then most open PRs; review-only repos end up last.
+function groupByRepo({ pullRequests, reviews }: OSSData): RepoGroup[] {
+  const groups = new Map<string, RepoGroup>();
+  const groupFor = (url: string) => {
+    const repo = new URL(url).pathname.split("/").slice(1, 3).join("/");
+    const group = groups.get(repo) ?? { repo, pullRequests: [], reviews: [] };
+    groups.set(repo, group);
+    return group;
+  };
+  pullRequests.forEach((pr) => groupFor(pr.url).pullRequests.push(pr));
+  reviews.forEach((review) => groupFor(review.url).reviews.push(review));
+  groups.forEach((group) =>
+    group.pullRequests.sort((a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status)),
+  );
+  return [...groups.values()].sort(
+    (a, b) =>
+      countByStatus(b, "merged") - countByStatus(a, "merged") ||
+      countByStatus(b, "open") - countByStatus(a, "open") ||
+      b.pullRequests.length - a.pullRequests.length,
+  );
+}
+
+function Row({
+  url,
+  label,
+  text,
+  dot,
+  description,
+  date,
+}: {
+  url: string;
+  label: string;
+  text: string;
+  dot: string;
+  description: ReactNode;
+  date: string;
+}) {
   return (
-    <div className="group relative h-full">
-      <div
-        className={`pointer-events-none absolute -inset-px rounded-3xl bg-gradient-to-r ${accent} opacity-15 blur-xl transition-opacity duration-500 group-hover:opacity-50`}
-      />
-      <article className={`relative flex h-full flex-col p-6 sm:p-7 ${cardClass}`}>
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <span className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${status.text}`}>
-            <span className={`h-2 w-2 rounded-full ${status.dot}`} />
-            {status.label}
+    <li>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="grid grid-cols-[6rem_1fr_auto] sm:grid-cols-[6rem_4.5rem_1fr_auto] items-baseline gap-x-3 gap-y-2 px-5 sm:px-6 py-4 transition-colors hover:bg-white/5"
+      >
+        <span className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${text}`}>
+          <span className={`h-2 w-2 rounded-full ${dot}`} />
+          {label}
+        </span>
+        <span className="text-sm text-slate-400">#{url.split("/").pop()}</span>
+        <span className="order-last col-span-3 sm:order-none sm:col-span-1 text-sm sm:text-base text-slate-200 leading-snug">
+          {description}
+        </span>
+        <span className="text-xs text-slate-400">{formatDate(date)}</span>
+      </a>
+    </li>
+  );
+}
+
+function RepoCard({ group }: { group: RepoGroup }) {
+  return (
+    <details open className={`group ${cardClass}`}>
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 sm:px-6 py-4 [&::-webkit-details-marker]:hidden">
+        <a
+          href={`https://github.com/${group.repo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`break-all text-lg font-bold bg-gradient-to-r ${accent} bg-clip-text text-transparent hover:underline hover:decoration-emerald-400`}
+        >
+          {group.repo}
+        </a>
+        <span className="flex items-center gap-3 text-sm">
+          {statusOrder.map((status) => {
+            const count = countByStatus(group, status);
+            return count > 0 ? (
+              <span key={status} className={statusStyles[status].text}>
+                {count} {statusStyles[status].label.toLowerCase()}
+              </span>
+            ) : null;
+          })}
+          {group.reviews.length > 0 && (
+            <span className="text-blue-400">
+              {group.reviews.length} {group.reviews.length === 1 ? "review" : "reviews"}
+            </span>
+          )}
+          <span aria-hidden className="text-slate-400 transition-transform group-open:rotate-180">
+            ▾
           </span>
-          <span className="text-xs text-slate-400">{formatDate(pr.opened)}</span>
-        </div>
-        <a
-          href={`https://github.com/${repo}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`self-start break-all text-sm font-semibold bg-gradient-to-r ${accent} bg-clip-text text-transparent hover:underline hover:decoration-emerald-400`}
-        >
-          {repo}
-        </a>
-        <p className="mt-2 mb-5 text-base text-slate-200 leading-snug">{withCode(pr.description)}</p>
-        <a
-          href={pr.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-auto self-start rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10"
-        >
-          {pr.name} <span aria-hidden>↗</span>
-        </a>
-      </article>
-    </div>
+        </span>
+      </summary>
+      <ul className="divide-y divide-white/10 border-t border-white/10">
+        {group.pullRequests.map((pr) => (
+          <Row
+            key={pr.url}
+            url={pr.url}
+            {...statusStyles[pr.status]}
+            description={withCode(pr.description)}
+            date={pr.opened}
+          />
+        ))}
+        {group.reviews.map((review) => (
+          <Row
+            key={review.url}
+            url={review.url}
+            label="Review"
+            text="text-blue-400"
+            dot="bg-blue-400"
+            description="Code review"
+            date={review.opened}
+          />
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -105,9 +188,9 @@ function Skeleton() {
           <div key={card.key} className={`h-28 ${cardClass}`} />
         ))}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={`h-48 ${cardClass}`} />
+      <div className="space-y-4">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={`h-32 ${cardClass}`} />
         ))}
       </div>
     </div>
@@ -132,9 +215,7 @@ export default function OSSContributionsView() {
     return () => controller.abort();
   }, []);
 
-  const sorted = [...(data?.pullRequests ?? [])].sort(
-    (a, b) => statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status),
-  );
+  const groups = data ? groupByRepo(data) : [];
 
   return (
     <div className="mx-auto w-[92vw] max-w-6xl">
@@ -168,45 +249,17 @@ export default function OSSContributionsView() {
             ))}
           </div>
 
-          <section>
-            <h2 className={`mb-6 inline-block text-3xl sm:text-4xl font-bold bg-gradient-to-r ${accent} bg-clip-text text-transparent pb-1`}>
-              Pull requests
-            </h2>
-            {sorted.length === 0 ? (
-              <p className="text-slate-400">No pull requests yet.</p>
+          <div className="space-y-4">
+            {groups.length === 0 ? (
+              <p className="text-slate-400">No contributions yet.</p>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {sorted.map((pr) => (
-                  <FadeIn key={pr.url}>
-                    <PullRequestCard pr={pr} />
-                  </FadeIn>
-                ))}
-              </div>
+              groups.map((group) => (
+                <FadeIn key={group.repo}>
+                  <RepoCard group={group} />
+                </FadeIn>
+              ))
             )}
-          </section>
-
-          {data.reviews.length > 0 && (
-            <section>
-              <h3 className="mb-4 text-sm uppercase tracking-[0.2em] text-slate-400 font-medium">
-                Reviews
-              </h3>
-              <ul className={`divide-y divide-white/10 ${cardClass}`}>
-                {data.reviews.map((review) => (
-                  <li key={review.url} className="flex items-center justify-between gap-4 px-6 py-4">
-                    <a
-                      href={review.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="break-all text-sm font-medium text-slate-200 hover:text-blue-400"
-                    >
-                      {review.name} <span aria-hidden>↗</span>
-                    </a>
-                    <span className="shrink-0 text-xs text-slate-400">{formatDate(review.opened)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
             <span>{data.lastUpdated && `Last updated ${formatDate(data.lastUpdated)}`}</span>
@@ -214,7 +267,7 @@ export default function OSSContributionsView() {
               href={data.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r ${accent} px-4 py-2.5 font-semibold text-slate-950 transition-transform hover:scale-[1.03]`}
+              className={`inline-flex items-center gap-1.5 bg-gradient-to-r ${accent} px-4 py-2.5 font-semibold text-slate-950 transition-transform hover:scale-[1.03]`}
             >
               View oss-contributions on GitHub <span aria-hidden>↗</span>
             </a>
