@@ -113,12 +113,7 @@ const HomePage = () => {
               className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
             >
               <motion.div style={{ x: titleX }} className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Open to Spring 2027 internships
-                </div>
-
-                <h1 className="mt-6 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
+                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
                   Hey, I&apos;m{' '}
                   <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
                     Minhaz.
