@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode, useState } from "react";
+import { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Header from "@/components/myComponents/header";
 import OSSContributionsView from "@/components/myComponents/OSSContributionsView";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,6 +14,12 @@ import travelagent from "@/images/travel-agent.png";
 import minihabitsLogo from "@/images/minihabits-logo.png";
 
 type Mode = "projects" | "startups" | "opensource";
+
+const modePaths: Record<Mode, string> = {
+  projects: "/projectsdone",
+  startups: "/projectsdone/startups",
+  opensource: "/projectsdone/opensource",
+};
 
 type Project = {
   id: string;
@@ -355,7 +362,13 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
 }
 
 const ProjectsPage = () => {
-  const [mode, setMode] = useState<Mode>("projects");
+  const pathname = usePathname();
+  const mode =
+    (Object.keys(modePaths) as Mode[]).find((m) => modePaths[m] === pathname) ?? "projects";
+  // pushState updates the URL (and usePathname) without a navigation.
+  const setMode = (next: Mode) => {
+    if (next !== mode) window.history.pushState(null, "", modePaths[next]);
+  };
   const showProjects = mode === "projects";
   const activeList = showProjects ? projects : startups;
   const kindLabel = showProjects ? "Project" : "Startup";
