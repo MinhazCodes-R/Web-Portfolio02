@@ -2,6 +2,7 @@
 
 import { ReactNode, useState } from "react";
 import Header from "@/components/myComponents/header";
+import OSSContributionsView from "@/components/myComponents/OSSContributionsView";
 import { motion, AnimatePresence } from "framer-motion";
 import { LampDemo } from "../lampdisplay";
 import Image, { StaticImageData } from "next/image";
@@ -11,7 +12,7 @@ import aslimage from "@/images/asl-translator-image.png";
 import travelagent from "@/images/travel-agent.png";
 import minihabitsLogo from "@/images/minihabits-logo.png";
 
-type Mode = "projects" | "startups";
+type Mode = "projects" | "startups" | "opensource";
 
 type Project = {
   id: string;
@@ -316,12 +317,13 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
   const options: { value: Mode; label: string }[] = [
     { value: "projects", label: "Projects" },
     { value: "startups", label: "Startups" },
+    { value: "opensource", label: "Open Source" },
   ];
   return (
     <div className="flex justify-center">
       <div
         role="tablist"
-        aria-label="Toggle between projects and startups"
+        aria-label="Toggle between projects, startups and open source"
         className="relative inline-flex items-center gap-1 rounded-full border border-white/10 bg-slate-900/80 p-1 backdrop-blur-xl shadow-[0_8px_40px_-12px_rgba(56,189,248,0.25)]"
       >
         {options.map((opt) => {
@@ -332,7 +334,7 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
               role="tab"
               aria-selected={active}
               onClick={() => onChange(opt.value)}
-              className={`relative z-10 rounded-full px-5 py-2 text-sm font-semibold transition-colors duration-300 ${
+              className={`relative z-10 whitespace-nowrap rounded-full px-4 sm:px-5 py-2 text-sm font-semibold transition-colors duration-300 ${
                 active ? "text-white" : "text-slate-400 hover:text-slate-200"
               }`}
             >
@@ -357,6 +359,7 @@ const ProjectsPage = () => {
   const showProjects = mode === "projects";
   const activeList = showProjects ? projects : startups;
   const kindLabel = showProjects ? "Project" : "Startup";
+  const lampWord = { projects: "Projects", startups: "Startups", opensource: "Open Source" }[mode];
 
   return (
     <div className="bg-slate-950 min-h-screen">
@@ -365,7 +368,7 @@ const ProjectsPage = () => {
       </div>
 
       <div className="h-[80vh]" style={{ overflow: "hidden" }}>
-        <LampDemo key={mode} word={showProjects ? "Projects" : "Startups"} />
+        <LampDemo key={mode} word={lampWord} />
       </div>
 
       <div className="relative pt-4 pb-16">
@@ -382,9 +385,13 @@ const ProjectsPage = () => {
             transition={{ duration: 0.35, ease: "easeOut" }}
             className="space-y-16 sm:space-y-20"
           >
-            {activeList.map((item, i) => (
-              <ProjectCard key={item.id} project={item} index={i} kindLabel={kindLabel} />
-            ))}
+            {mode === "opensource" ? (
+              <OSSContributionsView />
+            ) : (
+              activeList.map((item, i) => (
+                <ProjectCard key={item.id} project={item} index={i} kindLabel={kindLabel} />
+              ))
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
