@@ -107,7 +107,7 @@ function parseReadme(markdown: string): OSSData {
 
 export async function GET() {
   try {
-    const res = await fetch(README_URL, { next: { revalidate: 3600 } });
+    const res = await fetch(README_URL, { next: { revalidate: 300 } });
     if (!res.ok) throw new Error(`GitHub responded with ${res.status}`);
     return NextResponse.json(parseReadme(await res.text()));
   } catch (error) {
