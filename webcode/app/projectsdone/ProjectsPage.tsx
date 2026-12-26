@@ -12,6 +12,7 @@ import siemsic01 from "@/images/SeismicImage01.jpeg";
 import aslimage from "@/images/asl-translator-image.png";
 import travelagent from "@/images/travel-agent.png";
 import minihabitsLogo from "@/images/minihabits-logo.png";
+import salvoImage from "@/images/salvo-gameplay.jpg";
 
 type Mode = "projects" | "startups" | "opensource";
 
@@ -35,6 +36,21 @@ type Project = {
 };
 
 const projects: Project[] = [
+  {
+    id: "salvo",
+    name: "Salvo",
+    blurb: "A first-person multiplayer shooter that runs in your browser.",
+    description:
+      "A vibe-coded shooter with eight guns, free-for-all and team deathmatch, and bots that fill empty places. A server decides everything that counts, and the map, guns, textures and sounds are all made in code. Play with a keyboard and mouse.",
+    tags: ["TypeScript", "WebGL2", "Multiplayer", "Cloudflare", "Vibe Coded"],
+    year: "2026",
+    links: [
+      { label: "Play it", href: "https://salvo.minhazur-rakin101.workers.dev", primary: true },
+      { label: "GitHub", href: "https://github.com/MinhazCodes-R/salvo" },
+    ],
+    media: <ProjectImage src={salvoImage} alt="Salvo gameplay, aiming down a gun sight" />,
+    accent: "from-sky-400 via-blue-500 to-violet-500",
+  },
   {
     id: "asltranslator",
     name: "ASL Translator",
