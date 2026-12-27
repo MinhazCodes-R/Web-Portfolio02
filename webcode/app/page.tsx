@@ -1,322 +1,179 @@
-'use client';
+import Image from "next/image";
+import Link from "next/link";
+import ExternalLink from "@/components/site/ExternalLink";
+import ProjectMedia from "@/components/site/ProjectMedia";
+import VideoCard from "@/components/site/VideoCard";
+import { roles, skills } from "@/lib/experience";
+import { projects, startups } from "@/lib/projects";
+import { videos } from "@/lib/content";
+import { resumePath } from "@/lib/site";
+import { getOSSData } from "@/lib/oss";
+import portrait from "./portrait.jpg";
 
-import { useRef } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import {
-  IconBrandGithub,
-  IconBrandLinkedin,
-  IconBrandYoutube,
-  IconBrandInstagram,
-  IconMailOpened,
-  IconPhone,
-} from '@tabler/icons-react';
+export const revalidate = 300;
 
-import Header from '@/components/myComponents/header';
-import { FlipWords } from '@/components/ui/flip-words';
-import ProfilePic from './IMG_5635.jpg';
-
-const socials = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/minhazur-rakin/', Icon: IconBrandLinkedin },
-  { label: 'GitHub', href: 'https://github.com/MinhazCodes-R', Icon: IconBrandGithub },
-  { label: 'YouTube', href: 'https://www.youtube.com/@MinhazsVideos', Icon: IconBrandYoutube },
-  { label: 'Instagram', href: '#', Icon: IconBrandInstagram },
-  { label: 'Email', href: '#emailandphone', Icon: IconMailOpened },
-  { label: 'Phone', href: '#emailandphone', Icon: IconPhone },
+const results = [
+  { value: "87%", label: "shorter CI runs at PointClickCare" },
+  { value: "75%", label: "faster KPI pipeline at Ericsson" },
+  { value: "10M+", label: "logs a day through my telemetry pipeline" },
 ];
 
-const stack = [
-  'Python',
-  'C / C++',
-  'TypeScript',
-  'SwiftUI',
-  'PyTorch',
-  'OpenCV',
-  'PostgreSQL',
-  'Kafka',
-  'AWS',
-  'Docker',
-];
-
-const flipWords = ['JavaScript', 'C / C++', 'Python', 'SwiftUI', 'PyTorch'];
-
-const featured = [
-  {
-    label: 'Experience',
-    title: 'Where I have worked',
-    blurb: 'Internships at Ericsson, PointClickCare, and Taylor Systems. Plus team lead at McMaster Aerial Robotics.',
-    href: '/experience',
-    accent: 'from-purple-500 via-violet-500 to-pink-500',
-  },
-  {
-    label: 'Projects',
-    title: 'What I have built',
-    blurb: 'ASL translator, AI travel agent, lunar seismic detector, hardware Rubik’s solver, and more.',
-    href: '/projectsdone',
-    accent: 'from-cyan-500 via-sky-500 to-indigo-500',
-  },
-  {
-    label: 'Content',
-    title: 'What I am posting',
-    blurb: 'Engineering videos, posts, and notes I share online. New material is on the way.',
-    href: '/content',
-    accent: 'from-emerald-500 via-teal-500 to-cyan-500',
-  },
-];
-
-const HomePage = () => {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef });
-
-  const titleX = useTransform(scrollYProgress, [0, 0.5], ['0%', '-60%']);
-  const photoX = useTransform(scrollYProgress, [0, 0.5], ['0%', '70%']);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
-
-  const flipY = useTransform(scrollYProgress, [0.25, 0.55], ['80%', '0%']);
-  const flipOpacity = useTransform(scrollYProgress, [0.25, 0.45, 0.7, 0.85], [0, 1, 1, 0]);
-
-  const storyY = useTransform(scrollYProgress, [0.55, 0.9], ['80%', '0%']);
-  const storyOpacity = useTransform(scrollYProgress, [0.55, 0.75, 0.95], [0, 1, 1]);
-
-  const blobY = useTransform(scrollYProgress, [0, 1], ['0%', '40%']);
-  const blob2Y = useTransform(scrollYProgress, [0, 1], ['0%', '-30%']);
-
+function SectionHead({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
   return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen">
-      <div className="sticky top-0 z-50 bg-white/75 backdrop-blur-md border-b border-slate-200/60">
-        <Header />
-      </div>
-
-      <section ref={heroRef} className="relative h-[300vh]">
-        <motion.div
-          style={{ y: blobY }}
-          className="pointer-events-none absolute -top-32 -left-40 h-[500px] w-[500px] rounded-full bg-gradient-to-br from-indigo-300/40 to-transparent blur-3xl"
-        />
-        <motion.div
-          style={{ y: blob2Y }}
-          className="pointer-events-none absolute top-[40vh] -right-40 h-[600px] w-[600px] rounded-full bg-gradient-to-br from-pink-300/40 to-transparent blur-3xl"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(15,23,42,1) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,1) 1px, transparent 1px)',
-            backgroundSize: '56px 56px',
-          }}
-        />
-
-        <div className="sticky top-0 h-screen flex items-center overflow-hidden">
-          <div className="relative w-full max-w-6xl mx-auto px-6 sm:px-8 lg:px-12">
-            <motion.div
-              style={{ opacity: titleOpacity }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
-            >
-              <motion.div style={{ x: titleX }} className="lg:col-span-7">
-                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05]">
-                  Hey, I&apos;m{' '}
-                  <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                    Minhaz.
-                  </span>
-                </h1>
-
-                <p className="mt-6 text-xl sm:text-2xl text-slate-700 leading-snug max-w-2xl">
-                  Computer Engineering student at <span className="text-slate-900 font-semibold">McMaster</span>, building AI infrastructure, data pipelines, and the occasional silly side project.
-                </p>
-
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Link
-                    href="/projectsdone"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
-                  >
-                    See my work
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14M13 5l7 7-7 7" />
-                    </svg>
-                  </Link>
-                  <Link
-                    href="/contactme"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-                  >
-                    Get in touch
-                  </Link>
-                </div>
-              </motion.div>
-
-              <motion.div
-                style={{ x: photoX }}
-                className="lg:col-span-5 flex justify-center lg:justify-end"
-              >
-                <div className="relative">
-                  <div className="absolute -inset-6 bg-gradient-to-br from-indigo-400/30 via-purple-400/20 to-pink-400/30 blur-3xl" />
-                  <div className="relative rounded-[2rem] overflow-hidden border border-slate-200 shadow-[0_30px_60px_-15px_rgba(15,23,42,0.25)]">
-                    <Image
-                      src={ProfilePic}
-                      alt="Minhaz"
-                      placeholder="blur"
-                      className="w-64 sm:w-80 h-auto object-cover"
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
-        </div>
-
-        <div className="sticky top-0 h-screen flex items-center pointer-events-none">
-          <motion.div
-            style={{ y: flipY, opacity: flipOpacity }}
-            className="w-full max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 pointer-events-auto"
-          >
-            <p className="text-sm uppercase tracking-[0.25em] text-slate-500 font-medium mb-6">
-              Tools of the trade
-            </p>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-900 leading-tight">
-              I have worked with{' '}
-              <span className="bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">
-                <FlipWords words={flipWords} duration={1200} />
-              </span>
-              <br />
-              <span className="text-slate-500">and I&apos;m always looking to learn more.</span>
-            </h2>
-
-            <div className="mt-10 flex flex-wrap gap-3">
-              {socials.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  aria-label={label}
-                  className="group inline-flex items-center justify-center h-11 w-11 rounded-full border border-slate-300 bg-white text-slate-600 transition-all hover:bg-slate-900 hover:text-white hover:border-slate-900 hover:scale-110"
-                >
-                  <Icon className="h-5 w-5" />
-                </a>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="sticky top-0 h-screen flex items-center pointer-events-none">
-          <motion.div
-            style={{ y: storyY, opacity: storyOpacity }}
-            className="w-full max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 pointer-events-auto text-center"
-          >
-            <p className="text-sm uppercase tracking-[0.25em] text-slate-500 font-medium mb-6">
-              The name is misleading
-            </p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-slate-900 leading-tight">
-              Don&apos;t let the title fool you.
-            </h2>
-            <p className="mt-6 text-xl text-slate-600 leading-relaxed">
-              I&apos;m studying <em className="text-slate-900 font-semibold not-italic">Computer Engineering</em>, but I&apos;ve spent the last few years going deep on the software side — shipping production data pipelines, AI/ML systems, and full-stack apps.
-            </p>
-            <p className="mt-4 text-lg text-slate-500">
-              Scroll to see what I&apos;ve built.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200">
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 py-16">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="text-xs uppercase tracking-[0.2em] text-slate-500 font-medium">Stack</span>
-            <span className="h-px flex-1 bg-slate-200" />
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            {stack.map((tech) => (
-              <span
-                key={tech}
-                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200">
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 py-20 sm:py-24">
-          <div className="mb-10">
-            <p className="text-xs uppercase tracking-[0.2em] text-slate-500 font-medium mb-3">Explore</p>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">Where to next?</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {featured.map((card, i) => (
-              <motion.div
-                key={card.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="group relative rounded-2xl p-[1px] bg-gradient-to-br from-slate-200 to-slate-100 hover:from-slate-300 transition-all"
-              >
-                <Link
-                  href={card.href}
-                  className="relative block h-full rounded-2xl bg-white p-6 sm:p-8 transition-shadow group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
-                >
-                  <div
-                    className={`text-xs uppercase tracking-wider font-semibold bg-gradient-to-r ${card.accent} bg-clip-text text-transparent mb-4`}
-                  >
-                    {card.label}
-                  </div>
-                  <h3 className="text-2xl font-semibold text-slate-900 tracking-tight mb-3">{card.title}</h3>
-                  <p className="text-slate-600 leading-relaxed">{card.blurb}</p>
-                  <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 transition-transform group-hover:translate-x-1">
-                    Open
-                    <span aria-hidden>→</span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="emailandphone"
-        className="border-t border-slate-200 bg-white"
-      >
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 py-16 sm:py-20">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-500 font-medium mb-3">
-                Get in touch
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-                Always up for a good conversation.
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
-              <a
-                href="mailto:Minhazur.rakin101@gmail.com"
-                className="group flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100"
-              >
-                <IconMailOpened className="h-5 w-5 text-slate-500 group-hover:text-slate-900" />
-                <div>
-                  <div className="text-xs uppercase tracking-wider text-slate-500">Email</div>
-                  <div className="text-slate-800 font-medium">Minhazur.rakin101@gmail.com</div>
-                </div>
-              </a>
-              <a
-                href="tel:+16475688365"
-                className="group flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 transition-colors hover:bg-slate-100"
-              >
-                <IconPhone className="h-5 w-5 text-slate-500 group-hover:text-slate-900" />
-                <div>
-                  <div className="text-xs uppercase tracking-wider text-slate-500">Phone</div>
-                  <div className="text-slate-800 font-medium">647 568 8365</div>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <h2 className="h-section">{title}</h2>
+      <Link href={href} className="link inline-flex min-h-6 items-center text-sm">
+        {linkLabel}
+      </Link>
     </div>
   );
-};
+}
 
-export default HomePage;
+export default async function HomePage() {
+  const [lead, ...rest] = projects;
+  const startup = startups[0];
+  // The section is left out if GitHub can't be reached.
+  const oss = await getOSSData().catch(() => null);
+
+  return (
+    <>
+      <section className="wrap grid gap-10 py-14 sm:py-20 md:grid-cols-[1fr_20rem] md:items-center lg:grid-cols-[1fr_23rem] lg:gap-20">
+        <div>
+          <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            I build data pipelines and AI systems that ship.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed">
+            I&apos;m Minhaz, a Computer Engineering student at McMaster who has interned at Scotiabank, PointClickCare and Ericsson.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/projectsdone" className="btn-primary">
+              View projects
+            </Link>
+            <a href={resumePath} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+              Open resume
+            </a>
+          </div>
+        </div>
+        <Image
+          src={portrait}
+          alt="Minhazur Rakin standing in front of a flamingo sculpture"
+          priority
+          placeholder="blur"
+          sizes="(min-width: 768px) 23rem, 100vw"
+          className="aspect-[4/5] w-full max-w-sm justify-self-center rounded-xl object-cover object-[50%_70%]"
+        />
+      </section>
+
+      <section aria-label="Results from internships" className="border-y border-line bg-surface">
+        <dl className="wrap grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {results.map((r) => (
+            <div key={r.value} className="flex flex-col py-7 sm:px-8 sm:first:pl-0">
+              <dt className="order-last mt-1 text-sm text-muted">{r.label}</dt>
+              <dd className="text-4xl font-bold tracking-tight text-ink">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="wrap py-16 sm:py-24">
+        <SectionHead title="Selected work" href="/projectsdone" linkLabel="All projects" />
+        <article className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-10">
+          <ProjectMedia project={lead} sizes="(min-width: 1024px) 42rem, 100vw" />
+          <div>
+            <h3 className="text-2xl font-bold tracking-tight">{lead.name}</h3>
+            <p className="mt-3 text-lg">{lead.blurb}</p>
+            <p className="mt-3 text-muted">{lead.description}</p>
+            <div className="mt-5 flex gap-6">
+              {lead.links.map((l) => (
+                <ExternalLink key={l.href} href={l.href}>
+                  {l.label}
+                </ExternalLink>
+              ))}
+            </div>
+          </div>
+        </article>
+        <ul className="mt-12 grid gap-8 sm:grid-cols-2">
+          {rest.slice(0, 2).map((p) => (
+            <li key={p.id}>
+              <ProjectMedia project={p} sizes="(min-width: 640px) 34rem, 100vw" />
+              <h3 className="mt-4 text-xl font-bold tracking-tight">{p.name}</h3>
+              <p className="mt-1.5">{p.blurb}</p>
+              {p.links[0] && (
+                <ExternalLink href={p.links[0].href} className="link mt-3 inline-block">
+                  {p.links[0].label}
+                </ExternalLink>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-y border-line bg-surface py-16 sm:py-24">
+        <div className="wrap">
+          <SectionHead title="Experience" href="/experience" linkLabel="Full history" />
+          <ol className="divide-y divide-line border-y border-line">
+            {roles.slice(0, 5).map((r) => (
+              <li key={`${r.company}-${r.dates}`} className="grid gap-1 py-6 md:grid-cols-[12rem_16rem_1fr] md:gap-6">
+                <p className="text-sm text-muted md:pt-0.5">{r.dates}</p>
+                <h3 className="font-bold">{r.company}</h3>
+                <p>{r.summary}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {oss && (
+        <section className="wrap pt-16 sm:pt-24">
+          <SectionHead title="Open source" href="/projectsdone/opensource" linkLabel="See every contribution" />
+          <p className="max-w-2xl text-lg">
+            {oss.stats.merged} merged pull requests, {oss.stats.open} open and {oss.stats.reviews} code {oss.stats.reviews === 1 ? "review" : "reviews"} on other people&apos;s projects.
+          </p>
+        </section>
+      )}
+
+      <section className="wrap grid gap-6 py-16 sm:py-24 md:grid-cols-[1fr_20rem] md:items-center md:gap-16">
+        <div>
+          <h2 className="h-section">What I&apos;m building: {startup.name}</h2>
+          <p className="mt-4 max-w-2xl text-lg">{startup.blurb}</p>
+          <p className="mt-3 max-w-2xl text-muted">{startup.description}</p>
+          <div className="mt-5 flex gap-6">
+            {startup.links.map((l) => (
+              <ExternalLink key={l.href} href={l.href}>
+                {l.label}
+              </ExternalLink>
+            ))}
+          </div>
+        </div>
+        <ProjectMedia project={startup} sizes="(min-width: 768px) 20rem, 100vw" />
+      </section>
+
+      <section className="border-t border-line py-16 sm:py-24">
+        <div className="wrap">
+          <SectionHead title="Videos" href="/content" linkLabel="All content" />
+          <ul className="grid gap-6 sm:grid-cols-3">
+            {videos.map((v) => (
+              <li key={v.id}>
+                <VideoCard video={v} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-surface py-16 sm:py-20">
+        <div className="wrap">
+          <h2 className="h-section">What I work with</h2>
+          <dl className="mt-8 grid gap-8 md:grid-cols-3">
+            {skills.map((s) => (
+              <div key={s.group}>
+                <dt className="font-bold text-ink">{s.group}</dt>
+                <dd className="mt-2 leading-relaxed">{s.items.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </>
+  );
+}

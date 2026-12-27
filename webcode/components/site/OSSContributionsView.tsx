@@ -1,25 +1,23 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import type { OSSData, PullRequest, PullRequestStatus, Review } from "@/app/api/oss/route";
+import type { OSSData, PullRequest, PullRequestStatus, Review } from "@/lib/oss";
 
-const accent = "from-green-400 via-emerald-500 to-teal-500";
-const cardClass = "border border-white/10 bg-slate-900/80 backdrop-blur-xl";
+const cardClass = "card";
 
 const statusStyles: Record<PullRequestStatus, { label: string; text: string; dot: string }> = {
-  merged: { label: "Merged", text: "text-green-400", dot: "bg-green-400" },
-  open: { label: "Open", text: "text-yellow-400", dot: "bg-yellow-400" },
-  closed: { label: "Closed", text: "text-red-400", dot: "bg-red-400" },
+  merged: { label: "Merged", text: "text-violet-700", dot: "bg-violet-700" },
+  open: { label: "Open", text: "text-green-700", dot: "bg-green-700" },
+  closed: { label: "Closed", text: "text-red-700", dot: "bg-red-700" },
 };
 
 const statusOrder: PullRequestStatus[] = ["merged", "open", "closed"];
 
-const statCards: { key: keyof OSSData["stats"]; label: string; text: string }[] = [
-  { key: "merged", label: "Merged", text: "text-green-400" },
-  { key: "open", label: "Open", text: "text-yellow-400" },
-  { key: "closed", label: "Closed", text: "text-red-400" },
-  { key: "reviews", label: "Reviews", text: "text-blue-400" },
+const statCards: { key: keyof OSSData["stats"]; label: string }[] = [
+  { key: "merged", label: "Merged" },
+  { key: "open", label: "Open" },
+  { key: "closed", label: "Closed" },
+  { key: "reviews", label: "Reviews" },
 ];
 
 const formatDate = (date: string) => {
@@ -37,27 +35,13 @@ const formatDate = (date: string) => {
 const withCode = (text: string): ReactNode[] =>
   text.split("`").map((part, i) =>
     i % 2 === 1 ? (
-      <code key={i} className="bg-white/10 px-1.5 py-0.5 text-[0.9em] text-emerald-300">
+      <code key={i} className="rounded bg-paper px-1.5 py-0.5 text-[0.9em] text-ink">
         {part}
       </code>
     ) : (
       part
     ),
   );
-
-function FadeIn({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className="h-full"
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 type RepoGroup = { repo: string; pullRequests: PullRequest[]; reviews: Review[] };
 
@@ -107,17 +91,17 @@ function Row({
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="grid grid-cols-[6rem_1fr_auto] sm:grid-cols-[6rem_4.5rem_1fr_auto] items-baseline gap-x-3 gap-y-2 px-5 sm:px-6 py-4 transition-colors hover:bg-white/5"
+        className="grid grid-cols-[6rem_1fr_auto] sm:grid-cols-[6rem_4.5rem_1fr_auto] items-baseline gap-x-3 gap-y-2 px-5 sm:px-6 py-4 transition-colors hover:bg-paper"
       >
         <span className={`inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${text}`}>
           <span className={`h-2 w-2 rounded-full ${dot}`} />
           {label}
         </span>
-        <span className="text-sm text-slate-400">#{url.split("/").pop()}</span>
-        <span className="order-last col-span-3 sm:order-none sm:col-span-1 text-sm sm:text-base text-slate-200 leading-snug">
+        <span className="text-sm text-muted">#{url.split("/").pop()}</span>
+        <span className="order-last col-span-3 sm:order-none sm:col-span-1 text-sm sm:text-base text-ink leading-snug">
           {description}
         </span>
-        <span className="text-xs text-slate-400">{formatDate(date)}</span>
+        <span className="text-xs text-muted">{formatDate(date)}</span>
       </a>
     </li>
   );
@@ -131,7 +115,7 @@ function RepoCard({ group }: { group: RepoGroup }) {
           href={`https://github.com/${group.repo}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={`break-all text-lg font-bold bg-gradient-to-r ${accent} bg-clip-text text-transparent hover:underline hover:decoration-emerald-400`}
+          className="break-all text-lg font-bold text-ink hover:text-accent hover:underline"
         >
           {group.repo}
         </a>
@@ -145,16 +129,16 @@ function RepoCard({ group }: { group: RepoGroup }) {
             ) : null;
           })}
           {group.reviews.length > 0 && (
-            <span className="text-blue-400">
+            <span className="text-accent">
               {group.reviews.length} {group.reviews.length === 1 ? "review" : "reviews"}
             </span>
           )}
-          <span aria-hidden className="text-slate-400 transition-transform group-open:rotate-180">
+          <span aria-hidden className="text-muted transition-transform group-open:rotate-180">
             ▾
           </span>
         </span>
       </summary>
-      <ul className="divide-y divide-white/10 border-t border-white/10">
+      <ul className="divide-y divide-line border-t border-line">
         {group.pullRequests.map((pr) => (
           <Row
             key={pr.url}
@@ -169,8 +153,8 @@ function RepoCard({ group }: { group: RepoGroup }) {
             key={review.url}
             url={review.url}
             label="Review"
-            text="text-blue-400"
-            dot="bg-blue-400"
+            text="text-accent"
+            dot="bg-accent"
             description="Code review"
             date={review.opened}
           />
@@ -183,7 +167,7 @@ function RepoCard({ group }: { group: RepoGroup }) {
 function Skeleton() {
   return (
     <div role="status" aria-label="Loading contributions" className="animate-pulse space-y-10">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => (
           <div key={card.key} className={`h-28 ${cardClass}`} />
         ))}
@@ -218,15 +202,15 @@ export default function OSSContributionsView() {
   const groups = data ? groupByRepo(data) : [];
 
   return (
-    <div className="mx-auto w-[92vw] max-w-6xl">
+    <div>
       {failed ? (
-        <p className={`p-8 text-center text-slate-400 ${cardClass}`}>
+        <p className={`p-8 text-center ${cardClass}`}>
           Couldn&apos;t load contributions right now. See them on{" "}
           <a
             href="https://github.com/MinhazCodes-R/oss-contributions"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-400 hover:underline"
+            className="link"
           >
             GitHub
           </a>
@@ -235,41 +219,35 @@ export default function OSSContributionsView() {
       ) : !data ? (
         <Skeleton />
       ) : (
-        <div className="space-y-14">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {statCards.map((card, i) => (
-              <FadeIn key={card.key} delay={i * 0.08}>
-                <div className={`p-6 text-center ${cardClass}`}>
-                  <p className={`text-4xl font-bold ${card.text}`}>{data.stats[card.key]}</p>
-                  <p className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-400 font-medium">
-                    {card.label}
-                  </p>
-                </div>
-              </FadeIn>
+        <div className="space-y-10">
+          <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {statCards.map((card) => (
+              <div key={card.key} className={`flex flex-col p-5 ${cardClass}`}>
+                <dt className="order-last mt-1 text-sm text-muted">{card.label}</dt>
+                <dd className="text-4xl font-bold text-ink">{data.stats[card.key]}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
 
           <div className="space-y-4">
             {groups.length === 0 ? (
-              <p className="text-slate-400">No contributions yet.</p>
+              <p>No contributions yet.</p>
             ) : (
               groups.map((group) => (
-                <FadeIn key={group.repo}>
-                  <RepoCard group={group} />
-                </FadeIn>
+                <RepoCard key={group.repo} group={group} />
               ))
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted">
             <span>{data.lastUpdated && `Last updated ${formatDate(data.lastUpdated)}`}</span>
             <a
               href={data.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1.5 bg-gradient-to-r ${accent} px-4 py-2.5 font-semibold text-slate-950 transition-transform hover:scale-[1.03]`}
+              className="btn-secondary"
             >
-              View oss-contributions on GitHub <span aria-hidden>↗</span>
+              View oss-contributions on GitHub
             </a>
           </div>
         </div>

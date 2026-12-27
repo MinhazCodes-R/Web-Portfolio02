@@ -1,45 +1,63 @@
-'use client';
+import type { Metadata } from "next";
+import Image from "next/image";
+import PageHeader from "@/components/site/PageHeader";
+import { roles } from "@/lib/experience";
 
-import Header from "@/components/myComponents/header";
-import { TimelineDemo } from "../timeline";
-import { BackgroundBeamsWithCollision } from "@/components/ui/background-beams-with-collision";
-import { motion } from "framer-motion";
+export const metadata: Metadata = { title: "Experience" };
 
-const ExperiencePage = () => {
+export default function ExperiencePage() {
   return (
-    <div className="bg-slate-50 text-slate-900 min-h-screen">
-      <div className="sticky top-0 z-50 bg-white/75 backdrop-blur-md border-b border-slate-200/60">
-        <Header />
-      </div>
-
-      <BackgroundBeamsWithCollision className="min-h-[60vh]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="relative z-20 text-center px-6"
-        >
-          <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-slate-500 font-medium mb-6">
-            2024 — Present · 4 internships · 2 lead roles
-          </p>
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] text-slate-900">
-            My{" "}
-            <span className="bg-gradient-to-r from-purple-500 via-violet-500 to-pink-500 bg-clip-text text-transparent">
-              Experience.
-            </span>
-          </h1>
-          <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            From observability pipelines and AI/ML systems at Ericsson, to embedded C++ for industrial IoT,
-            to healthcare SaaS at PointClickCare — here&apos;s where I&apos;ve learned, built, and shipped.
-          </p>
-        </motion.div>
-      </BackgroundBeamsWithCollision>
-
-      <div className="relative">
-        <TimelineDemo />
-      </div>
-    </div>
+    <>
+      <PageHeader
+        title="Experience"
+        intro="Internships in healthcare, telecom and banking, plus leading engineering teams at a startup and on campus."
+      />
+      <ol className="wrap pb-20">
+        {roles.map((r) => (
+          <li key={`${r.company}-${r.dates}`} className="grid gap-4 border-t border-line py-10 md:grid-cols-[14rem_1fr] md:gap-10">
+            <div className="flex items-center gap-3 md:block">
+              {r.logo && <Image src={r.logo} alt="" width={44} height={44} className="rounded-md border border-line md:mb-3" />}
+              <p className="text-sm font-medium text-ink">{r.dates}</p>
+              {r.location && <p className="hidden text-sm text-muted md:block">{r.location}</p>}
+            </div>
+            <div className="max-w-3xl">
+              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{r.company}</h2>
+              <p className="mt-1 font-medium text-ink">{r.role}</p>
+              <p className="mt-3 text-lg leading-relaxed">{r.summary}</p>
+              {r.highlights.length > 0 && (
+                <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed marker:text-muted">
+                  {r.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              )}
+              <ul aria-label="Technologies" className="mt-5 flex flex-wrap gap-2">
+                {r.stack.map((s) => (
+                  <li key={s} className="rounded border border-line bg-surface px-2.5 py-1 text-xs font-medium">
+                    {s}
+                  </li>
+                ))}
+              </ul>
+              {r.shots && (
+                <ul className="mt-6 grid grid-cols-2 gap-3">
+                  {r.shots.map((shot) => (
+                    <li key={shot.alt}>
+                      <a href={shot.src.src} target="_blank" rel="noopener noreferrer" aria-label={`${shot.alt}, full size`}>
+                        <Image
+                          src={shot.src}
+                          alt={shot.alt}
+                          sizes="(min-width: 768px) 24rem, 50vw"
+                          className="aspect-video rounded-lg border border-line object-cover object-top"
+                        />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
   );
-};
-
-export default ExperiencePage;
+}

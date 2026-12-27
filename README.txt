@@ -1,17 +1,16 @@
-# 🕒 Timeline Experience Demo
+Minhazur Rakin's portfolio: https://web-portfolio02.vercel.app
 
-This project displays an animated, interactive timeline of professional experiences using React, Next.js, Framer Motion, and Tailwind CSS. Each role features images, descriptions, and a modal popup with more detailed information.
+Next.js (App Router) and Tailwind CSS. The app is in webcode/.
 
-## 🧰 Tech Stack
+  cd webcode
+  npm install
+  npm run dev
 
-- **Next.js** – React framework for server-side rendering and routing
-- **Tailwind CSS** – Utility-first CSS for fast and responsive design
-- **Framer Motion** – Animation library for smooth transitions
-- **React** – Component-based UI library
-- **Modal System** – Custom modal for displaying experience details
+Where to edit content:
+  webcode/lib/experience.ts   roles and skills
+  webcode/lib/projects.ts     projects and startups
+  webcode/lib/content.ts      videos
+  webcode/lib/site.ts         contact details and navigation
+  webcode/public/Minhazs_Resume.pdf
 
-## 🚀 Getting Started
-
-1. Install dependencies:
-   ```bash
-   npm install
+Open source contributions are read from the oss-contributions repository's README.
